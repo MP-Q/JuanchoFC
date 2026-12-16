@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>¡Feliz Cumpleaños Juancho!</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Arial Black', Impact, sans-serif;
+      background-color: #101c2e;
+    }
+
+    /* Pantalla de bienvenida para habilitar el audio */
+    #welcome-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle, #2b4566 0%, #0d1624 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      color: white;
+      text-align: center;
+      padding: 20px;
+      transition: opacity 0.7s ease, visibility 0.7s;
+    }
+
+    .gift-icon {
+      font-size: 85px;
+      margin-bottom: 15px;
+      animation: bounce 1.4s infinite ease-in-out;
+      cursor: pointer;
+    }
+
+    .welcome-title {
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      color: #ffd166;
+      text-shadow: 4px 4px 0 #000;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .welcome-sub {
+      font-family: sans-serif;
+      font-size: 1.15rem;
+      color: #e2e8f0;
+      margin-bottom: 30px;
+    }
+
+    .btn-open {
+      background: #e62117;
+      color: #fff;
+      border: 4px solid #000;
+      padding: 16px 38px;
+      font-size: 1.4rem;
+      font-family: inherit;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 6px 6px 0 #000;
+      text-transform: uppercase;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .btn-open:active {
+      transform: translate(4px, 4px);
+      box-shadow: 2px 2px 0 #000;
+    }
+
+    /* Escenario Principal */
+    #stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background-image: url('fondo.jpg');
+      background-size: cover;
+      background-position: center bottom;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    /* Botones superiores */
+    .top-bar {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      gap: 10px;
+      z-index: 300;
+    }
+
+    .btn-ui {
+      background: #ffd166;
+      color: #000;
+      border: 3px solid #000;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 #000;
+      transition: transform 0.1s;
+    }
+
+    .btn-ui.btn-song-2 {
+      background: #06d6a0;
+    }
+
+    .btn-ui:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 #000;
+    }
+
+    /* Contenedor de Personajes + Cartel + Juancho + Lennon */
+    .characters-wrapper {
+      position: relative;
+      width: 96%;
+      max-width: 1050px;
+      margin-bottom: 2vh;
+      z-index: 50;
+      animation: sp-walk 2.2s infinite ease-in-out;
+      transform-origin: bottom center;
+    }
+
+    .characters-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      /* Elimina el fondo blanco para integrarlos al paisaje nevado */
+      mix-blend-mode: multiply;
+      pointer-events: none;
+    }
+
+    /* Texto centrado con precisión dentro de la franja blanca del cartel */
+    .banner-text-box {
+      position: absolute;
+      bottom: 22.8%;
+      left: 11.2%;
+      width: 50.5%;
+      height: 11.5%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 4px;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .banner-main {
+      font-size: clamp(0.55rem, 1.55vw, 1.15rem);
+      color: #d62828;
+      text-transform: uppercase;
+      line-height: 1;
+      letter-spacing: 0.2px;
+      text-shadow: 1px 1px 0 #000;
+      white-space: nowrap;
+    }
+
+    .banner-dedication {
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 900;
+      font-size: clamp(0.38rem, 0.92vw, 0.68rem);
+      color: #111;
+      margin-top: 2px;
+      line-height: 1.05;
+      max-width: 98%;
+    }
+
+    /* Zonas clicables invisibles para los 6 personajes */
+    .hitbox-row {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: 15% 16% 18% 15% 21% 15%;
+      z-index: 60;
+    }
+
+    .hitbox {
+      cursor: pointer;
+      position: relative;
+    }
+
+    /* Globo de diálogo */
+    .speech-bubble {
+      position: absolute;
+      top: 12%;
+      left: 50%;
+      transform: translateX(-50%) scale(0);
+      background: #fff;
+      color: #000;
+      border: 3px solid #000;
+      border-radius: 14px;
+      padding: 9px 13px;
+      font-family: Arial, sans-serif;
+      font-weight: bold;
+      font-size: clamp(0.75rem, 1.6vw, 0.95rem);
+      width: max-content;
+      max-width: 210px;
+      text-align: center;
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.25);
+      transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    .speech-bubble.show {
+      transform: translateX(-50%) scale(1);
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 10px 8px 0;
+      border-style: solid;
+      border-color: #000 transparent transparent;
+    }
+
+    /* Canvas de nieve y confeti */
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 150;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+
+    @keyframes sp-walk {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-8px) rotate(-0.7deg); }
+      50% { transform: translateY(0) rotate(0deg); }
+      75% { transform: translateY(-8px) rotate(0.7deg); }
+    }
+
+    .jump-hit {
+      animation: jump-react 0.45s ease !important;
+    }
+
+    @keyframes jump-react {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-28px) scale(1.03); }
+    }
+  </style>
+</head>
+<body>
+
+  <audio id="sp-audio" loop>
+    <source src="intro.mp3" type="audio/mpeg">
+  </audio>
+
+  <audio id="sp-audio-2" loop>
+    <source src="cancion2.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Pantalla de inicio -->
+  <div id="welcome-screen">
+    <div class="gift-icon" onclick="openGift()">🎁</div>
+    <h1 class="welcome-title">¡Hola enanoo, espero que tengas un hermoso feliz cumpleaños, en estos momentos no tengo dinero para hacerte un merecido regalo, pero con lo que tengo, te programe algo unico para vos y espero que te guste!</h1>
+    <p class="welcome-sub">Tenés una sorpresa gigante directo desde un parque en la zona del sur que te va a sorprender, te amo, espero te guste!...</p>
+    <button class="btn-open" onclick="openGift()">Abrir Regalo ❄️</button>
+  </div>
+
+  <!-- Escenario -->
+  <div id="stage">
+    <canvas id="fx-canvas"></canvas>
+
+    <div class="top-bar">
+      <button class="btn-ui" onclick="launchConfetti()">🎉 ¡Festejar!</button>
+      <button class="btn-ui btn-song-2" id="song-switch-btn" onclick="switchSong()">🎵 Canción 2</button>
+      <button class="btn-ui" id="audio-btn" onclick="toggleMusic()">🔊 Música</button>
+    </div>
+
+    <div class="characters-wrapper" id="char-wrapper">
+      <img src="personajes.png" alt="Personajes de South Park, Juancho y Lennon" class="characters-img">
+
+      <!-- Mensaje centrado dentro del cartel -->
+      <div class="banner-text-box">
+        <div class="banner-main">¡Feliz cumpleaños Juancho!</div>
+        <div class="banner-dedication">de parte de toda tu familia que te ama y de parte de todo South Park</div>
+      </div>
+
+      <!-- Zonas interactivas: Stan, Kyle, Cartman, Kenny, Juancho y Lennon -->
+      <div class="hitbox-row">
+        <div class="hitbox" onclick="talk('stan')">
+          <div class="speech-bubble" id="bubble-stan"></div>
+        </div>
+        <div class="hitbox" onclick="talk('kyle')">
+          <div class="speech-bubble" id="bubble-kyle"></div>
+        </div>
+        <div class="hitbox" onclick="talk('cartman')">
+          <div class="speech-bubble" id="bubble-cartman"></div>
+        </div>
+        <div class="hitbox" onclick="talk('kenny')">
+          <div class="speech-bubble" id="bubble-kenny"></div>
+        </div>
+        <div class="hitbox" onclick="talk('juancho')">
+          <div class="speech-bubble" id="bubble-juancho"></div>
+        </div>
+        <div class="hitbox" onclick="talk('lennon')">
+          <div class="speech-bubble" id="bubble-lennon"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const dialogues = {
+      stan: [
+        "¡Feliz cumple Juancho! Tu hermano nos pidió que vengamos.",
+        "¡Hoy se festeja fuerte en South Park!",
+        "¡Que tengas un año épico, loco!"
+      ],
+      kyle: [
+        "¡Feliz cumpleaños Juancho! ¡Un abrazo grande!",
+        "¡Tu hermano te quiere un montón!",
+        "¡A disfrutar el día al máximo!"
+      ],
+      cartman: [
+        "¡Respeten el cumpleaños de Juancho!",
+        "¡Ey! ¿A qué hora cortan la torta, Juancho?",
+        "¡Feliz cumple, ahora dame Cheesy Poofs!"
+      ],
+      kenny: [
+        "¡Mmmph mmmph Juancho! 🎂",
+        "¡Mmph mph mmmph mmmph! 🎉",
+        "¡Mmmph cumple hermano!"
+      ],
+      juancho: [
+        "¡Jajaja mirá dónde terminamos con Lennon! 🤘",
+        "¡Qué buen regalo, hermano! ¡Te quiero mucho!",
+        "¡Hoy se festeja con toda la banda de South Park!"
+      ],
+      lennon: [
+        "¡Guau guau! ¡Feliz cumple Juancho! 🐾🎂",
+        "¡Guau! (¡Quiero un pedazo de torta yo también! 🐶)",
+        "¡Guau guau! ¡Te quiero mucho Juancho! ❤️"
+      ]
+    };
+
+    // Audios individuales solo para Stan, Kyle, Cartman y Kenny
+    const characterVoices = {
+      stan: new Audio('stan.mp3'),
+      kyle: new Audio('kyle.mp3'),
+      cartman: new Audio('cartman.mp3'),
+      kenny: new Audio('kenny.mp3')
+    };
+
+    const fallbackVoiceSettings = {
+      stan: { pitch: 1.15, rate: 1.05 },
+      kyle: { pitch: 1.35, rate: 1.1 },
+      cartman: { pitch: 0.75, rate: 0.95 },
+      kenny: { pitch: 1.6, rate: 1.2 }
+    };
+
+    let currentVoiceAudio = null;
+
+    const songs = [
+      document.getElementById('sp-audio'),
+      document.getElementById('sp-audio-2')
+    ];
+    let currentSong = 0;
+    const audioBtn = document.getElementById('audio-btn');
+    const songSwitchBtn = document.getElementById('song-switch-btn');
+    let isPlaying = false;
+    let audioCtx = null;
+    let synthTimer = null;
+
+    function openGift() {
+      const screen = document.getElementById('welcome-screen');
+      screen.style.opacity = '0';
+      setTimeout(() => screen.style.visibility = 'hidden', 700);
+
+      startAudio();
+      launchConfetti();
+    }
+
+    function startAudio() {
+      songs.forEach(s => {
+        s.pause();
+        s.currentTime = 0;
+        s.volume = 0.5;
+      });
+      if (synthTimer) {
+        clearInterval(synthTimer);
+        synthTimer = null;
+      }
+
+      const activeAudio = songs[currentSong];
+      songSwitchBtn.textContent = currentSong === 0 ? '🎵 Canción 2' : '🎵 Intro';
+
+      activeAudio.play().then(() => {
+        isPlaying = true;
+        audioBtn.textContent = '🔊 Música';
+      }).catch(() => {
+        isPlaying = true;
+        audioBtn.textContent = '🔊 Música';
+        startFallbackSynth();
+      });
+    }
+
+    function switchSong() {
+      currentSong = currentSong === 0 ? 1 : 0;
+      startAudio();
+    }
+
+    function toggleMusic() {
+      if (isPlaying) {
+        songs[currentSong].pause();
+        if (synthTimer) clearInterval(synthTimer);
+        isPlaying = false;
+        audioBtn.textContent = '🔇 Silencio';
+      } else {
+        startAudio();
+      }
+    }
+
+    function startFallbackSynth() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const bassNotes = [110, 110, 130.8, 110, 146.8, 146.8, 130.8, 110];
+      let step = 0;
+      if (synthTimer) clearInterval(synthTimer);
+      synthTimer = setInterval(() => {
+        if (!isPlaying) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.value = bassNotes[step % bassNotes.length];
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.23);
+        step++;
+      }, 240);
+    }
+
+    function playCharacterAudio(charName, fallbackText) {
+      if (currentVoiceAudio) {
+        currentVoiceAudio.pause();
+        currentVoiceAudio.currentTime = 0;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      const bgMusic = songs[currentSong];
+      const voice = characterVoices[charName];
+
+      // Si es Juancho o Lennon, no reproduce audio y deja la música normal
+      if (!voice) {
+        bgMusic.volume = 0.5;
+        return;
+      }
+
+      bgMusic.volume = 0.15;
+      voice.currentTime = 0;
+      currentVoiceAudio = voice;
+
+      voice.onended = () => {
+        bgMusic.volume = 0.5;
+      };
+
+      voice.play().catch(() => {
+        if ('speechSynthesis' in window) {
+          const cleanText = fallbackText.replace(/[^\p{L}\p{N}\s¡!¿?.,()]/gu, '');
+          const utterance = new SpeechSynthesisUtterance(cleanText);
+          utterance.lang = 'es-AR';
+          utterance.pitch = fallbackVoiceSettings[charName].pitch;
+          utterance.rate = fallbackVoiceSettings[charName].rate;
+          utterance.onend = () => { bgMusic.volume = 0.5; };
+          window.speechSynthesis.speak(utterance);
+        } else {
+          bgMusic.volume = 0.5;
+        }
+      });
+    }
+
+    function talk(charName) {
+      document.querySelectorAll('.speech-bubble').forEach(b => b.classList.remove('show'));
+      const bubble = document.getElementById(`bubble-${charName}`);
+      const options = dialogues[charName];
+      const selectedPhrase = options[Math.floor(Math.random() * options.length)];
+      bubble.textContent = selectedPhrase;
+      bubble.classList.add('show');
+
+      playCharacterAudio(charName, selectedPhrase);
+
+      const wrapper = document.getElementById('char-wrapper');
+      wrapper.classList.remove('jump-hit');
+      void wrapper.offsetWidth;
+      wrapper.classList.add('jump-hit');
+
+      clearTimeout(bubble.hideTimeout);
+      bubble.hideTimeout = setTimeout(() => bubble.classList.remove('show'), 3200);
+    }
+
+    // Canvas: Nieve constante + Confeti
+    const canvas = document.getElementById('fx-canvas');
+    const ctx = canvas.getContext('2d');
+    let snowflakes = [];
+    let confetti = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    for (let i = 0; i < 100; i++) {
+      snowflakes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 3.5 + 1.5,
+        vy: Math.random() * 1.4 + 0.6,
+        vx: Math.random() * 0.6 - 0.3
+      });
+    }
+
+    function launchConfetti() {
+      const colors = ['#ff3366', '#ffd166', '#06d6a0', '#118ab2', '#ff6600', '#ffffff'];
+      for (let i = 0; i < 90; i++) {
+        confetti.push({
+          x: canvas.width * (0.2 + Math.random() * 0.6),
+          y: canvas.height * 0.7,
+          w: Math.random() * 10 + 6,
+          h: Math.random() * 6 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 14,
+          vy: -(Math.random() * 12 + 6),
+          rot: Math.random() * 360,
+          vrot: (Math.random() - 0.5) * 12
+        });
+      }
+    }
+
+    function animateFX() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.beginPath();
+      for (const f of snowflakes) {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.vy;
+        f.x += f.vx;
+        if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
+      }
+      ctx.fill();
+
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const c = confetti[i];
+        c.x += c.vx;
+        c.y += c.vy;
+        c.vy += 0.32;
+        c.rot += c.vrot;
+
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate((c.rot * Math.PI) / 180);
+        ctx.fillStyle = c.color;
+        ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+        ctx.restore();
+
+        if (c.y > canvas.height + 20) confetti.splice(i, 1);
+      }
+
+      requestAnimationFrame(animateFX);
+    }
+    animateFX();
+  </script>
+</body>
+</html>
