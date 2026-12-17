@@ -260,40 +260,44 @@
       0%, 100% { transform: translateY(0) scale(1); }
       40% { transform: translateY(-28px) scale(1.03); }
     }
-    /* === ADAPTACIÓN PARA CELULARES (VERTICAL) === */
+    /* === ADAPTACIÓN PARA CELULARES (SIN CORTES EN CHROME) === */
     @media (max-width: 768px) {
-      #stage {
-        /* Usa 100dvh para que no lo tape la barra de Chrome/Safari */
+      body, html {
         height: 100dvh;
-        background-position: center center;
-        justify-content: flex-end;
+        overflow: hidden;
       }
 
-      /* Hacemos zoom al grupo de personajes y permitimos deslizar si hace falta */
+      #stage {
+        height: 100dvh;
+        width: 100vw;
+        background-position: center bottom;
+        justify-content: flex-end;
+        align-items: center;
+        overflow: hidden;
+      }
+
+      /* Entra el 100% del ancho de la pantalla, sin cortar los bordes */
       .characters-wrapper {
-        width: 155%;
-        max-width: none;
-        margin-bottom: 6vh;
+        width: 100vw;
+        max-width: 100vw;
+        margin-bottom: 10vh;
         transform-origin: bottom center;
       }
 
-      /* Opcional: centrado en el medio si no entra todo de ancho */
-      #stage {
-        overflow-x: auto;
-        overflow-y: hidden;
-        -webkit-overflow-scrolling: touch;
+      .characters-img {
+        width: 100%;
+        height: auto;
       }
 
-      /* Botones superiores más cómodos y compactos en el celu */
+      /* Botones superiores centrados y prolijos */
       .top-bar {
-        top: 12px;
-        right: 50%;
-        transform: translateX(50%);
-        width: 94%;
+        top: 14px;
+        left: 0;
+        right: 0;
         justify-content: center;
         flex-wrap: wrap;
         gap: 6px;
-        position: fixed;
+        padding: 0 10px;
       }
 
       .btn-ui {
@@ -301,21 +305,21 @@
         font-size: 0.78rem;
       }
 
-      /* Texto del cartel más legible en pantalla chica */
+      /* Texto del cartel proporcionado para pantalla chica */
       .banner-main {
-        font-size: 0.95rem;
+        font-size: clamp(0.45rem, 2.3vw, 0.85rem);
       }
 
       .banner-dedication {
-        font-size: 0.56rem;
+        font-size: clamp(0.32rem, 1.4vw, 0.55rem);
       }
 
-      /* Globos de diálogo más grandes y fáciles de leer */
+      /* Globos de diálogo legibles y sin salirse de la pantalla */
       .speech-bubble {
-        top: 4%;
-        max-width: 175px;
-        font-size: 0.82rem;
-        padding: 8px 10px;
+        top: -55px;
+        max-width: 140px;
+        font-size: 0.72rem;
+        padding: 6px 8px;
       }
     }
   </style>
