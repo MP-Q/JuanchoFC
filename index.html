@@ -260,6 +260,64 @@
       0%, 100% { transform: translateY(0) scale(1); }
       40% { transform: translateY(-28px) scale(1.03); }
     }
+    /* === ADAPTACIÓN PARA CELULARES (VERTICAL) === */
+    @media (max-width: 768px) {
+      #stage {
+        /* Usa 100dvh para que no lo tape la barra de Chrome/Safari */
+        height: 100dvh;
+        background-position: center center;
+        justify-content: flex-end;
+      }
+
+      /* Hacemos zoom al grupo de personajes y permitimos deslizar si hace falta */
+      .characters-wrapper {
+        width: 155%;
+        max-width: none;
+        margin-bottom: 6vh;
+        transform-origin: bottom center;
+      }
+
+      /* Opcional: centrado en el medio si no entra todo de ancho */
+      #stage {
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      /* Botones superiores más cómodos y compactos en el celu */
+      .top-bar {
+        top: 12px;
+        right: 50%;
+        transform: translateX(50%);
+        width: 94%;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        position: fixed;
+      }
+
+      .btn-ui {
+        padding: 8px 12px;
+        font-size: 0.78rem;
+      }
+
+      /* Texto del cartel más legible en pantalla chica */
+      .banner-main {
+        font-size: 0.95rem;
+      }
+
+      .banner-dedication {
+        font-size: 0.56rem;
+      }
+
+      /* Globos de diálogo más grandes y fáciles de leer */
+      .speech-bubble {
+        top: 4%;
+        max-width: 175px;
+        font-size: 0.82rem;
+        padding: 8px 10px;
+      }
+    }
   </style>
 </head>
 <body>
